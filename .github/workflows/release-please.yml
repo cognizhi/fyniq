@@ -23,7 +23,7 @@ jobs:
       # The token covers this repository only, carries just the three scopes release-please
       # writes, and is revoked when the job ends.
       # actions/create-github-app-token v3.2.0, pinned by commit (SEC-28)
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         id: app-token
         with:
           # The App ID (an organisation variable); the action also accepts the Client ID.
