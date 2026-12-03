@@ -51,7 +51,7 @@ x-health: &health
 services:
   # ------------------------------------------------------------ dependencies (always)
   postgres:
-    image: postgres:18.6-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873   # same major as Cloud SQL (ADR-D1)
+    image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b   # same major as Cloud SQL (ADR-D1)
     environment:
       POSTGRES_DB: fyniq
       POSTGRES_USER: fyniq
@@ -67,7 +67,7 @@ services:
       retries: 30
 
   mailpit:                                    # catches every outgoing email; UI at http://localhost:8025
-    image: axllent/mailpit:v1.32@sha256:0790692be935ea4420d085694f7985b1f692ca6a8771ab0e0bd8ba75ac180498
+    image: axllent/mailpit:v1.33@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
     ports:
       - "127.0.0.1:${FYNIQ_MAIL_UI_PORT:-8025}:8025"
       - "127.0.0.1:${FYNIQ_SMTP_PORT:-1025}:1025"
@@ -148,7 +148,7 @@ services:
     # FYNIQ_CLAMD_ADDR (localhost:3310 for make dev; clamav:3310 for the api container). It downloads its
     # signatures when it starts, and is ready when clamd listens. The Debian build, because clamav/clamav
     # is published for amd64 only and every image here runs natively on arm64 too (NFR-IMG-08).
-    image: clamav/clamav-debian:1.5.3@sha256:741e6c447241220e0792a901befcaec1d55a755c5097fc9cd88d7fd8be251a5c
+    image: clamav/clamav-debian:1.5.4@sha256:6982509b9e1415bf23cb49d0c55872fdd57fd2b92be33fa26d487da42d322076
     profiles: [scanner]
     ports:
       - "127.0.0.1:${FYNIQ_CLAMD_PORT:-3310}:3310"
@@ -349,7 +349,7 @@ services:
     depends_on: { nemura-oauth-migrate: { condition: service_completed_successfully } }
 
   nemura-edge:                                # Nemura's own origin on NEMURA_HTTP_PORT, as its production hostname is (NM-INT-12)
-    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    image: caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     profiles: [people]
     ports: ["127.0.0.1:${NEMURA_HTTP_PORT:-8180}:8080"]
     volumes: ["./Caddyfile.people:/etc/caddy/Caddyfile:ro"]
@@ -377,7 +377,7 @@ services:
     tmpfs: ["/tmp:size=16m", "/var/cache/nginx:size=16m"]
 
   caddy:                                      # one origin, like the production load balancer
-    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    image: caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     profiles: [core]
     ports: ["127.0.0.1:${FYNIQ_HTTP_PORT:-8080}:8080"]
     volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
