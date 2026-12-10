@@ -39,7 +39,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 # ---- build stage ------------------------------------------------------------------------
 # Go 1.27.4, as mise.toml pins it: the patch release that fixes the standard library's vulnerabilities govulncheck
 # finds the code reaching (SEC-26).
-FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34 AS build
 
 WORKDIR /src
 COPY go.* ./
@@ -94,7 +94,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # Typst 0.15.1, as mise.toml pins it: the static musl build from github.com/typst/typst/releases for the target
 # platform, checked against its SHA-256 (the release's own digests), its one binary read out with Python's lzma (the
 # image has no xz). The fonts are in the render binary (go:embed).
-FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS typst
+FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34 AS typst
 ARG TARGETARCH
 RUN case "${TARGETARCH}" in \
       amd64) t=x86_64; sum=a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c ;; \
@@ -123,7 +123,7 @@ ENTRYPOINT ["/app"]
 # image has no CA certificates), so the same commit builds the same image (NFR-IMG-07), and unpacked without running their scripts (what a package puts in /lib goes to /usr/lib: Debian 12 is merged-usr). Each
 # package's record and file list go into /var/lib/dpkg/status.d, as distroless keeps its own, so syft and grype see
 # every library as its Debian package (SEC-21). Move DEBIAN_SNAPSHOT forward to take security updates.
-FROM --platform=$BUILDPLATFORM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS clamav
+FROM --platform=$BUILDPLATFORM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS clamav
 ARG TARGETARCH
 ARG DEBIAN_SNAPSHOT=20261110T000000Z
 RUN set -eu; \
