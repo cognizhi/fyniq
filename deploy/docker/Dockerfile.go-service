@@ -19,7 +19,7 @@
 # ---- Nemura's web app (PRD-002 NM-ARC-02, design D11) -------------------------------------
 # Only the nemura image carries it, inside the binary (go:embed): `--build-arg NEMURA_WEB=build` builds it; every other service takes the committed
 # placeholder, and this stage then runs no Node. The build stage below refuses a release build of nemura with the placeholder.
-FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1 AS nemura-web
+FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS nemura-web
 ARG NEMURA_WEB=placeholder
 WORKDIR /src
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
@@ -39,7 +39,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 # ---- build stage ------------------------------------------------------------------------
 # Go 1.27.4, as mise.toml pins it: the patch release that fixes the standard library's vulnerabilities govulncheck
 # finds the code reaching (SEC-26).
-FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34 AS build
 
 WORKDIR /src
 COPY go.* ./
@@ -94,7 +94,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # Typst 0.15.1, as mise.toml pins it: the static musl build from github.com/typst/typst/releases for the target
 # platform, checked against its SHA-256 (the release's own digests), its one binary read out with Python's lzma (the
 # image has no xz). The fonts are in the render binary (go:embed).
-FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS typst
+FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34 AS typst
 ARG TARGETARCH
 RUN case "${TARGETARCH}" in \
       amd64) t=x86_64; sum=a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c ;; \
